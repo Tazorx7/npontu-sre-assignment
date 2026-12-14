@@ -1,0 +1,26 @@
+# Assignment source documents (do not commit)
+Document 1 2.pdf
+*.pdf
+PRD.md
+TECH_STACK.md
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Environment / local secrets
+.env
+.env.*
+!.env.example
+
+# Build / runtime artifacts
+bin/
+dist/
+tmp/
+
+# Go build output
+app/app
