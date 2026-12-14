@@ -115,10 +115,20 @@ func main() {
 	db.SetMaxIdleConns(cfg.maxIdleConns)
 	db.SetConnMaxLifetime(cfg.connMaxLifetime)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-	if err := db.PingContext(ctx); err != nil {
-		logger.Error("db_ping_failed", "error", err.Error())
+	// Retry DB readiness (handles container startup ordering).
+	var pingErr error
+	for i := 0; i < 30; i++ {
+		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Second)
+		pingErr = db.PingContext(ctx)
+		cancel()
+		if pingErr == nil {
+			break
+		}
+		logger.Warn("db_not_ready", "attempt", i+1, "error", pingErr.Error())
+		time.Sleep(2 * time.Second)
+	}
+	if pingErr != nil {
+		logger.Error("db_ping_failed", "error", pingErr.Error())
 		os.Exit(1)
 	}
 

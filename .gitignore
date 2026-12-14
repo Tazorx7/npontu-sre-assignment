@@ -24,3 +24,7 @@ tmp/
 
 # Go build output
 app/app
+
+# Python
+__pycache__/
+*.pyc

@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+    branches: [master]
+
+jobs:
+  build-and-validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: app/go.mod
+          cache-dependency-path: app/go.sum
+
+      - name: Go vet
+        working-directory: app
+        run: go vet ./...
+
+      - name: Go build
+        working-directory: app
+        run: go build ./...
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.x'
+
+      - name: Validate analysis script
+        run: python3 -m py_compile analysis/analyze_logs.py
+
+      - name: Check runbook deliverables exist
+        run: |
+          test -f runbook/RUNBOOK.md
+          test -f runbook/ROOT_CAUSE_ANALYSIS.md
+          test -f logs/baseline.log
+          test -f logs/incident.log

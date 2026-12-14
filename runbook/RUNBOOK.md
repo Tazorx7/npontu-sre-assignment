@@ -12,8 +12,8 @@ Declare an incident when any of the following are observed for >2 minutes:
 
 ## 3. Immediate Triage (first 5 minutes)
 1. **Confirm symptom**
-   - `curl -i http://localhost:8080/healthz`
-   - `curl -i http://localhost:8080/items`
+   - `curl -i http://localhost:8090/healthz`
+   - `curl -i http://localhost:8090/items`
 2. **Check container state**
    - `docker compose ps`
    - `docker compose logs --tail=100 app`
@@ -65,7 +65,7 @@ Apply the least-risk fix that restores service; record what was changed.
 - **If bad query:** kill long-running offending queries (with care) and deploy fix: `SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE ...;`
 
 ## 8. Post-Recovery Verification
-- `curl -s -o /dev/null -w "%{http_code} %{time_total}\n" http://localhost:8080/items` returns `200` with normal latency.
+- `curl -s -o /dev/null -w "%{http_code} %{time_total}\n" http://localhost:8090/items` returns `200` with normal latency.
 - `docker compose logs --tail=50 app` shows `request_completed` with low `duration_ms`, no new `request_failed`.
 - Re-run baseline load: `k6 run load-tests/baseline.js` meets thresholds.
 - Confirm DB connections return to idle/normal.

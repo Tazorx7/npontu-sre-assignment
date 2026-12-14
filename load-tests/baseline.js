@@ -11,7 +11,7 @@ export const options = {
 };
 
 export default function () {
-  const res = http.get('http://localhost:8080/items');
+  const res = http.get('http://localhost:8090/items');
   check(res, {
     'status is 200': (r) => r.status === 200,
   });
